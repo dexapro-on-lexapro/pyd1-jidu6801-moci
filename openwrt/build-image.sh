@@ -9,7 +9,11 @@ cd /builder
 
 for package in /extra-packages/*.apk; do
     [ -f "$package" ] || continue
-    cp "$package" packages/
+    local_package="packages/${package##*/}"
+    cp "$package" "$local_package"
+    make -s _check_keys
+    staging_dir/host/bin/apk adbsign --reset-signatures \
+        --sign keys/local-private-key.pem "$local_package"
 done
 
 packages="$(paste -sd' ' /opt/pyd1/packages.txt)"
