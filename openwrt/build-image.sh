@@ -12,8 +12,9 @@ for package in /extra-packages/*.apk; do
     local_package="packages/${package##*/}"
     cp "$package" "$local_package"
     make -s _check_keys
-    staging_dir/host/bin/apk adbsign --reset-signatures \
+    staging_dir/host/bin/apk --allow-untrusted adbsign --reset-signatures \
         --sign keys/local-private-key.pem "$local_package"
+    staging_dir/host/bin/apk --keys-dir keys verify "$local_package"
 done
 
 packages="$(paste -sd' ' /opt/pyd1/packages.txt)"
